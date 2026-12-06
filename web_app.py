@@ -379,9 +379,13 @@ with st.sidebar:
     # 交给 main.analyze_pair 内部的 `api_key or API_KEY` 走环境变量
     if not api_key_input:
         api_key_input = SECRETS_API_KEY
-    model = st.selectbox("建议模型", ["gpt-6-sol", "gpt-6-astra", "gpt-5.6-sol", "claude-opus-4-5"])
+    model = st.selectbox("建议模型", [
+        "deepseek-ai/DeepSeek-V3",
+        "Qwen/Qwen2.5-72B-Instruct",
+        "THUDM/GLM-4-9B-0414",
+    ])
     vision_model = st.text_input("读图模型（需支持图片输入）", value=main.VISION_MODEL,
-                                 help="截图解析用。若报 400/不支持图片，换成网关 image 分组里的视觉模型")
+                                 help="截图解析用，硅基流动需选 VL 系列视觉模型")
 
     st.divider()
     fail_label = st.selectbox("故障演练", list(FAIL_MODE_OPTIONS.keys()),

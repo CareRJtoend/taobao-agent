@@ -41,15 +41,15 @@ from openai import OpenAI
 #   Streamlit Cloud：写在 st.secrets 的 MONITOR_API_KEY，由 web_app.py 读出后
 #                    通过 analyze_pair(api_key=...) 参数显式传进来
 API_KEY = os.environ.get("MONITOR_API_KEY", "")
-BASE_URL = "https://nodlink.cn/v1"               # 兼容 OpenAI 协议的网关地址
-MODEL = "gpt-6-sol"                              # 按需求指定该模型
+BASE_URL = "https://api.siliconflow.cn/v1"        # 硅基流动 OpenAI 兼容网关
+MODEL = "deepseek-ai/DeepSeek-V3"                 # 硅基流动文本模型；换供应商需同步改 web_app 下拉
 
 # 每 1K token 单价（元）。大模型按 token 计费，输入与输出单价通常不同（输出更贵），
 # 所以这里存的是 (输入, 输出) 二元组。
 # 填 0 表示"尚未拿到报价"——此时系统只统计 token 用量，不换算金额，
 # 目的是绝不往日报里写一个编出来的钱数。拿到网关真实价目表后改这两个数字即可。
 TOKEN_PRICE_PER_1K = {
-    "gpt-6-sol": (0.0, 0.0),
+    "deepseek-ai/DeepSeek-V3": (0.0, 0.0),
 }
 
 # 自家同款售价（元）：填上数字，AI 与规则兜底都会守住毛利；留 None 表示不设约束
@@ -369,8 +369,8 @@ def parse_product_text(text):
 # ============================================================
 # 二点六、图片入口：用视觉大模型把商品页截图直接结构化
 # ============================================================
-# 读图模型：必须是支持图片输入的模型。如果网关报 400/不支持，改成 gpt-6-astra 等视觉模型
-VISION_MODEL = "gpt-6-sol"
+# 读图模型：必须是支持图片输入的模型。硅基流动用 Qwen3-VL 系列（Qwen2.5-VL 未开通会 403）
+VISION_MODEL = "Qwen/Qwen3-VL-8B-Instruct"
 
 IMAGE_PARSE_PROMPT = """
 你是电商商品页信息抽取器。请从这张商品详情页截图中提取字段，只输出一个 JSON 对象。
@@ -791,7 +791,8 @@ def analyze_with_ai(changes, summary, api_key=None, model=None):
     # 故障演练：仅演示用，正常模式下等价于原写法
     if FAIL_MODE == "bad_key":
         use_key = "sk-invalid-for-demo"
-    base_url = "https://nodlink.cn/v1-not-exist" if FAIL_MODE == "bad_url" else BASE_URL
+    # bad_url 基于当前 BASE_URL 拼一个不存在的端点，换供应商后演练不用改代码
+    base_url = f"{BASE_URL}-not-exist" if FAIL_MODE == "bad_url" else BASE_URL
     timeout = 0.001 if FAIL_MODE == "timeout" else 20
     client = OpenAI(api_key=use_key, base_url=base_url, timeout=timeout)
 
