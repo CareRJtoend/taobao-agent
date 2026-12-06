@@ -1,0 +1,77 @@
+@echo off
+chcp 65001 >nul
+cd /d "%~dp0"
+title AI 竞品监控 · 演示模式
+color 0B
+
+echo ==============================================================
+echo    淘宝竞品监控 AI Agent  ·  演示模式
+echo ==============================================================
+echo.
+
+echo [1/5] 当前数据库状态
+".venv\Scripts\python.exe" -c "import sqlite3,storage;c=sqlite3.connect(storage.DB_PATH);r=c.execute('SELECT COUNT(*),COALESCE(MAX(tok_total),0),COALESCE(MAX(ts),0) FROM advice').fetchone();print('      建议记录 ',r[0],' 条 ｜ 最大 token ',r[1],' ｜ 最新一条 ',r[2])"
+echo.
+
+echo [2/5] 检测 AI 网关连通性（只做 TCP 探测，不消耗 token）
+".venv\Scripts\python.exe" -c "import socket,main;h=main.BASE_URL.split('//')[1].split('/')[0];socket.create_connection((h,443),timeout=8)" >nul 2>&1
+if errorlevel 1 (
+    color 0E
+    echo       网关连不上。请选「2 离线演示」，用库里已有数据，不要重跑。
+) else (
+    echo       网关可达，两种模式都可以。
+)
+echo.
+
+echo [3/5] 选择演示方式
+echo.
+echo       1  完整演示（重新注入 + 真实调一次大模型，现场产生新 token）
+echo       2  离线演示（不调模型，直接用库里已有数据，零网络依赖）
+echo.
+set /p MODE=   请输入 1 或 2 然后回车：
+if "%MODE%"=="2" goto OFFLINE
+
+echo.
+echo [4/5] 注入演示数据并跑完整链路（约 10 到 40 秒，取决于网关排队）
+echo ----------------------------------------------------------------
+".venv\Scripts\python.exe" inject_demo.py
+echo ----------------------------------------------------------------
+goto SERVE
+
+:OFFLINE
+echo.
+echo [4/5] 跳过模型调用，只清理并重建基线快照
+".venv\Scripts\python.exe" inject_demo.py --clean
+".venv\Scripts\python.exe" inject_demo.py
+echo       注意：离线模式下若第 5 步显示「规则兜底」，说明模型没走通，
+echo       此时 Token 那一栏会是旧数据，讲的时候说「这是上一次调用的记录」。
+echo ----------------------------------------------------------------
+pause
+
+:SERVE
+echo.
+echo [5/5] 启动看板服务（这个窗口留着别关，它就是「链路真的在跑」的证据）
+start "AI竞品监控·服务窗口" cmd /k ".venv\Scripts\python.exe -m streamlit run web_app.py"
+
+echo       等待服务就绪……
+timeout /t 8 /nobreak >nul
+start "" http://localhost:8501
+
+echo.
+echo ==============================================================
+echo    浏览器已打开。页面默认停在「华强北显卡专营店」
+echo    第一眼就能看到：价格降 200 元 + 三条 AI 运营建议
+echo.
+echo    讲解动线（详见 演示动线.txt）：
+echo      ① 指标卡          → 发现问题
+echo      ② 10 项变化       → 判断真假
+echo      ③ 三条建议        → 给出动作
+echo      ④ 今日 Token 看板 → 算成本
+echo      ⑤ 监控日报 + 下载 → 出报表
+echo      ⑥ 历史建议表      → 看调用日志
+echo      ⑦ 侧边栏故障演练  → 演示降级
+echo      ⑧ 历史采集记录    → 导 CSV 对账
+echo ==============================================================
+echo.
+echo 关闭「服务窗口」即停止网页。本窗口可以关掉。
+pause

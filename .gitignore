@@ -1,0 +1,26 @@
+# SQLite 数据库与运行时产物（含历史快照，绝不上传）
+monitor.db
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+
+# Streamlit Secrets（真实 Key 只放这里）
+secrets.toml
+.streamlit/secrets.toml
+
+# OS
+.DS_Store
+Thumbs.db
