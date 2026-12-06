@@ -23,7 +23,7 @@ from pathlib import Path
 
 DB_FILE = Path(__file__).with_name("monitor.db")
 
-MIN_INTERVAL_MINUTES = 30      # 同一商品最小采集间隔（演示时可临时调到 1）
+MIN_INTERVAL_MINUTES = 1      # 同一商品最小采集间隔（演示时可临时调到 1）
 MAX_FAIL_STREAK = 3            # 连续失败多少次触发熔断
 PAUSE_MINUTES = 30             # 熔断后暂停时长
 TS_FORMAT = "%Y-%m-%d %H:%M:%S"
